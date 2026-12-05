@@ -30,7 +30,22 @@ class WebsiteController extends Controller
             'Other Local Business',
         ];
 
-        return view('websites.create', compact('categories'));
+        $docMaxMb = StoreWebsiteRequest::effectiveMaxMb(10);
+        $photoMaxMb = StoreWebsiteRequest::effectiveMaxMb(5);
+        $serverUploadBytes = StoreWebsiteRequest::serverFileUploadLimitBytes();
+        $serverPostBytes = StoreWebsiteRequest::serverPostLimitBytes();
+        $serverUploadIni = (string) (ini_get('upload_max_filesize') ?: '');
+        $serverPostIni = (string) (ini_get('post_max_size') ?: '');
+
+        return view('websites.create', compact(
+            'categories',
+            'docMaxMb',
+            'photoMaxMb',
+            'serverUploadBytes',
+            'serverPostBytes',
+            'serverUploadIni',
+            'serverPostIni',
+        ));
     }
 
     public function store(StoreWebsiteRequest $request, FactVerificationService $verificationService): RedirectResponse|JsonResponse

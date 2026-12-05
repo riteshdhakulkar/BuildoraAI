@@ -6,7 +6,7 @@
     </x-slot:header>
 
     <div
-        x-data="buildoraOnboardingForm('{{ route('dashboard') }}')"
+        x-data="buildoraOnboardingForm('{{ route('dashboard') }}', {{ (int) ($serverPostBytes ?? 0) }})"
     >
         <!-- Page Intro Banner matching Public Landing -->
         <section class="mb-7 rounded-[12px] border border-[#D8DDD1] bg-gradient-to-r from-[#FFFCF5] via-[#F6F2E8] to-[#E0E8D6] p-6 shadow-[0px_12px_32px_0px_rgba(33,56,43,0.04)] sm:p-8">
@@ -139,16 +139,28 @@
             </x-card>
 
             <!-- Section 3: File Uploads -->
+            @php
+                $effectiveDocMb = $docMaxMb ?? 10;
+                $effectivePhotoMb = $photoMaxMb ?? 5;
+                $docLimitText = ($effectiveDocMb < 10 ? $effectiveDocMb . ' MB each (server cap)' : '10 MB each');
+                $photoLimitText = ($effectivePhotoMb < 5 ? $effectivePhotoMb . ' MB each (server cap)' : '5 MB each');
+                $isServerRestricted = ($serverUploadBytes ?? 0) > 0 && $serverUploadBytes < 10 * 1024 * 1024;
+            @endphp
             <x-card title="3. Business Documents, Price Lists & Photos" subtitle="Drag and drop multiple files. Uploaded documents are stored privately for your account only.">
+                @if ($isServerRestricted)
+                    <div class="mb-5 rounded-[8px] border border-[#C69C43]/40 bg-[#FDF8EC] px-4 py-3 text-xs leading-relaxed text-[#6E5218]">
+                        <strong class="font-semibold">Server upload limit active:</strong> PHP currently restricts each uploaded file to <span class="font-mono font-semibold">{{ $serverUploadIni ?: ($effectiveDocMb . 'M') }}</span> (and total submission size to <span class="font-mono font-semibold">{{ $serverPostIni ?: '8M' }}</span>). Select files within that limit or raise <code class="font-mono">upload_max_filesize</code> and <code class="font-mono">post_max_size</code> in <code class="font-mono">php.ini</code>.
+                    </div>
+                @endif
                 <div class="grid gap-6 lg:grid-cols-3">
                     <div>
                         <x-file-dropzone
                             name="documents[]"
                             label="Business Documents (PDF, TXT, DOCX)"
-                            hint="PDF, TXT, DOCX up to 10 MB each"
+                            :hint="'PDF, TXT, DOCX up to ' . $docLimitText"
                             accept=".pdf,.txt,.docx"
                             :allowedExtensions="['pdf', 'txt', 'docx', 'csv', 'md', 'json']"
-                            :maxMb="10"
+                            :maxMb="$effectiveDocMb"
                         />
                         <x-input-error :messages="$errors->get('documents.*')" class="mt-1" />
                     </div>
@@ -157,10 +169,10 @@
                         <x-file-dropzone
                             name="price_lists[]"
                             label="Price Lists & Service Menus"
-                            hint="PDF, TXT, DOCX, CSV up to 10 MB each"
+                            :hint="'PDF, TXT, DOCX, CSV up to ' . $docLimitText"
                             accept=".pdf,.txt,.docx,.csv"
                             :allowedExtensions="['pdf', 'txt', 'docx', 'csv', 'md', 'json']"
-                            :maxMb="10"
+                            :maxMb="$effectiveDocMb"
                         />
                         <x-input-error :messages="$errors->get('price_lists.*')" class="mt-1" />
                     </div>
@@ -169,10 +181,10 @@
                         <x-file-dropzone
                             name="photos[]"
                             label="Business Photos"
-                            hint="JPG, JPEG, PNG, WEBP up to 5 MB each"
+                            :hint="'JPG, JPEG, PNG, WEBP up to ' . $photoLimitText"
                             accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                             :allowedExtensions="['jpg', 'jpeg', 'png', 'webp']"
-                            :maxMb="5"
+                            :maxMb="$effectivePhotoMb"
                         />
                         <x-input-error :messages="$errors->get('photos.*')" class="mt-1" />
                     </div>
@@ -206,7 +218,7 @@
     </div>
 
     <script>
-        function buildoraOnboardingForm(dashboardUrl) {
+        function buildoraOnboardingForm(dashboardUrl, maxPostBytes = 0) {
             return {
                 submitting: false,
                 uploadProgress: 0,
@@ -235,6 +247,27 @@
                     this.serverErrors = [];
 
                     const formData = new FormData(form);
+
+                    if (maxPostBytes > 0) {
+                        let totalFileBytes = 0;
+                        for (const value of formData.values()) {
+                            if (value instanceof File && value.size > 0) {
+                                totalFileBytes += value.size;
+                            }
+                        }
+                        if (totalFileBytes > Math.max(0, maxPostBytes - 65536)) {
+                            const totalMb = (totalFileBytes / 1048576).toFixed(2);
+                            const limitMb = (maxPostBytes / 1048576).toFixed(1).replace(/\.0$/, '');
+                            this.submitting = false;
+                            this.uploadProgress = 0;
+                            this.serverErrors = [
+                                'Selected files total ' + totalMb + ' MB, which exceeds the server submission limit (' + limitMb + ' MB). Please upload fewer or smaller files at once.'
+                            ];
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            return;
+                        }
+                    }
+
                     const xhr = new XMLHttpRequest();
                     xhr.open('POST', form.action, true);
                     xhr.setRequestHeader('Accept', 'application/json');

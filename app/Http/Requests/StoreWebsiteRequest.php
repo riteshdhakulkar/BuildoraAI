@@ -6,6 +6,57 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreWebsiteRequest extends FormRequest
 {
+    public static function parseIniBytes(string|false|null $value): int
+    {
+        if (! is_string($value)) {
+            return 0;
+        }
+
+        $trimmed = trim($value);
+        if ($trimmed === '' || (float) $trimmed <= 0) {
+            return 0;
+        }
+
+        $unit = strtolower(substr($trimmed, -1));
+        $number = (float) $trimmed;
+
+        return match ($unit) {
+            'g' => (int) round($number * 1024 * 1024 * 1024),
+            'm' => (int) round($number * 1024 * 1024),
+            'k' => (int) round($number * 1024),
+            default => (int) round($number),
+        };
+    }
+
+    public static function serverPostLimitBytes(): int
+    {
+        return self::parseIniBytes(ini_get('post_max_size'));
+    }
+
+    public static function serverFileUploadLimitBytes(): int
+    {
+        $uploadMax = self::parseIniBytes(ini_get('upload_max_filesize'));
+        $postMax = self::serverPostLimitBytes();
+
+        if ($uploadMax > 0 && $postMax > 0) {
+            return min($uploadMax, $postMax);
+        }
+
+        return max($uploadMax, $postMax);
+    }
+
+    public static function effectiveMaxMb(int $appMaxMb): float
+    {
+        $serverLimitBytes = self::serverFileUploadLimitBytes();
+        if ($serverLimitBytes <= 0) {
+            return (float) $appMaxMb;
+        }
+
+        $serverMaxMb = round($serverLimitBytes / 1048576, 2);
+
+        return (float) min($appMaxMb, $serverMaxMb);
+    }
+
     protected function prepareForValidation(): void
     {
         $urlFields = [

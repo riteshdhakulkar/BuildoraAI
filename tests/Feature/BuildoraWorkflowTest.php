@@ -245,6 +245,20 @@ class BuildoraWorkflowTest extends TestCase
         $this->actingAs($otherUser)->get(route('websites.sources.download', [$website, $docSource]))->assertForbidden();
     }
 
+    public function test_create_page_exposes_effective_php_upload_limits(): void
+    {
+        $user = User::factory()->create();
+
+        $this->assertSame(2097152, \App\Http\Requests\StoreWebsiteRequest::parseIniBytes('2M'));
+        $this->assertSame(8388608, \App\Http\Requests\StoreWebsiteRequest::parseIniBytes('8M'));
+        $this->assertSame(512000, \App\Http\Requests\StoreWebsiteRequest::parseIniBytes('500K'));
+        $this->assertSame(1073741824, \App\Http\Requests\StoreWebsiteRequest::parseIniBytes('1G'));
+
+        $response = $this->actingAs($user)->get(route('websites.create'));
+        $response->assertOk();
+        $response->assertViewHasAll(['docMaxMb', 'photoMaxMb', 'serverUploadBytes', 'serverPostBytes']);
+    }
+
     protected function makeFakeDocx(string $filename, string $text): UploadedFile
     {
         $tmpPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.uniqid('test_docx_', true).'.docx';

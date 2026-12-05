@@ -13,7 +13,7 @@
         files: [],
         localError: '',
         allowed: @js($allowedExtensions),
-        maxBytes: {{ (int) $maxMb }} * 1024 * 1024,
+        maxBytes: {{ (int) round((float) $maxMb * 1024 * 1024) }},
         syncInput() {
             const dt = new DataTransfer();
             this.files.forEach(item => dt.items.add(item.raw));
@@ -29,7 +29,7 @@
                     return;
                 }
                 if (file.size > this.maxBytes) {
-                    errors.push(file.name + ': exceeds {{ (int) $maxMb }} MB limit.');
+                    errors.push(file.name + ': exceeds {{ (float) $maxMb }} MB limit.');
                     return;
                 }
                 const duplicate = this.files.some(f => f.name === file.name && f.sizeBytes === file.size);
