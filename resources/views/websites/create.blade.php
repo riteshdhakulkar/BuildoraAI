@@ -147,6 +147,11 @@
                 $isServerRestricted = ($serverUploadBytes ?? 0) > 0 && $serverUploadBytes < 10 * 1024 * 1024;
             @endphp
             <x-card title="3. Business Documents, Price Lists & Photos" subtitle="Drag and drop multiple files. Uploaded documents are stored privately for your account only.">
+                @if (isset($tempDirWritable) && ! $tempDirWritable)
+                    <div class="mb-5 rounded-[8px] border border-[#B34444]/30 bg-[#FCEEEE] px-4 py-3 text-xs leading-relaxed text-[#B34444]">
+                        <strong class="font-semibold">Temp upload folder not writable:</strong> PHP is currently trying to store uploads in <code class="font-mono">{{ $tempDirPath ?? sys_get_temp_dir() }}</code>, which is not writable. Restart <code class="font-mono">php artisan serve</code> so Windows <code class="font-mono">TEMP</code>/<code class="font-mono">TMP</code> variables are preserved, or set <code class="font-mono">upload_tmp_dir</code> in <code class="font-mono">php.ini</code>.
+                    </div>
+                @endif
                 @if ($isServerRestricted)
                     <div class="mb-5 rounded-[8px] border border-[#C69C43]/40 bg-[#FDF8EC] px-4 py-3 text-xs leading-relaxed text-[#6E5218]">
                         <strong class="font-semibold">Server upload limit active:</strong> PHP currently restricts each uploaded file to <span class="font-mono font-semibold">{{ $serverUploadIni ?: ($effectiveDocMb . 'M') }}</span> (and total submission size to <span class="font-mono font-semibold">{{ $serverPostIni ?: '8M' }}</span>). Select files within that limit or raise <code class="font-mono">upload_max_filesize</code> and <code class="font-mono">post_max_size</code> in <code class="font-mono">php.ini</code>.

@@ -36,6 +36,8 @@ class WebsiteController extends Controller
         $serverPostBytes = StoreWebsiteRequest::serverPostLimitBytes();
         $serverUploadIni = (string) (ini_get('upload_max_filesize') ?: '');
         $serverPostIni = (string) (ini_get('post_max_size') ?: '');
+        $tempDirPath = sys_get_temp_dir();
+        $tempDirWritable = is_dir($tempDirPath) && is_writable($tempDirPath);
 
         return view('websites.create', compact(
             'categories',
@@ -45,6 +47,8 @@ class WebsiteController extends Controller
             'serverPostBytes',
             'serverUploadIni',
             'serverPostIni',
+            'tempDirPath',
+            'tempDirWritable',
         ));
     }
 

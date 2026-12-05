@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 
 class StoreWebsiteRequest extends FormRequest
 {
@@ -130,13 +132,31 @@ class StoreWebsiteRequest extends FormRequest
             'google_business_url.url' => 'Google Business URL must be a valid http:// or https:// web address.',
             'documents.*.mimes' => 'Documents must be PDF, TXT, DOCX, CSV, MD, or JSON files.',
             'documents.*.max' => 'Each uploaded document must not exceed 10 MB.',
-            'documents.*.uploaded' => 'A document could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
+            'documents.*.uploaded' => $this->uploadErrorMessage('documents', 'A document'),
             'price_lists.*.mimes' => 'Price lists must be PDF, TXT, DOCX, CSV, MD, or JSON files.',
             'price_lists.*.max' => 'Each price list file must not exceed 10 MB.',
-            'price_lists.*.uploaded' => 'A price list file could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
+            'price_lists.*.uploaded' => $this->uploadErrorMessage('price_lists', 'A price list file'),
             'photos.*.mimes' => 'Business photos must be JPG, JPEG, PNG, or WEBP images.',
             'photos.*.max' => 'Each business photo must not exceed 5 MB.',
-            'photos.*.uploaded' => 'A photo could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
+            'photos.*.uploaded' => $this->uploadErrorMessage('photos', 'A photo'),
         ];
+    }
+
+    protected function uploadErrorMessage(string $field, string $label): string
+    {
+        foreach (Arr::wrap($this->file($field)) as $file) {
+            if (! $file instanceof UploadedFile || $file->isValid()) {
+                continue;
+            }
+
+            return match ($file->getError()) {
+                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => $label . ' could not be uploaded because it exceeds the PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
+                UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE => $label . ' could not be uploaded because PHP cannot write to its temp upload folder (' . sys_get_temp_dir() . '). Restart php artisan serve or configure upload_tmp_dir in php.ini.',
+                UPLOAD_ERR_PARTIAL => $label . ' was only partially uploaded. Please try again.',
+                default => $label . ' could not be uploaded (' . $file->getErrorMessage() . ').',
+            };
+        }
+
+        return $label . ' could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').';
     }
 }

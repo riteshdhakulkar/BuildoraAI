@@ -256,7 +256,10 @@ class BuildoraWorkflowTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('websites.create'));
         $response->assertOk();
-        $response->assertViewHasAll(['docMaxMb', 'photoMaxMb', 'serverUploadBytes', 'serverPostBytes']);
+        $response->assertViewHasAll(['docMaxMb', 'photoMaxMb', 'serverUploadBytes', 'serverPostBytes', 'tempDirWritable']);
+
+        $this->assertContains('TEMP', \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables);
+        $this->assertContains('TMP', \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables);
     }
 
     protected function makeFakeDocx(string $filename, string $text): UploadedFile
