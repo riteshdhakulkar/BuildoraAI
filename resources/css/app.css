@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --color-background: #F6F2E8;
+    --color-ivory: #F4EBDD;
+    --color-surface: #FFFCF5;
+    --color-border: #D8DDD1;
+    --color-text: #243C32;
+    --color-heading: #243C32;
+    --color-muted: #647166;
+    --color-accent: #285447;
+    --color-accent-hover: #1E4237;
+    --color-accent-soft: #E0E8D6;
+    --color-terracotta: #A9533A;
+    --color-success: #267152;
+    --color-success-soft: #EAF5EE;
+    --color-warning: #94620D;
+    --color-warning-soft: #FFF5DF;
+    --color-error: #B34444;
+    --color-error-soft: #FCEEEE;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    body {
+        @apply bg-[#F6F2E8] text-[#243C32] antialiased;
+    }
+}
+
+@layer components {
+    .btn-gradient {
+        @apply inline-flex items-center justify-center gap-2 rounded-[6px] bg-[#285447] px-4 py-2.5 text-sm font-medium text-[#FFFCF5] transition-colors duration-state-change ease-state-change hover:bg-[#1E4237] focus:outline-none focus:ring-2 focus:ring-[#285447]/30 focus:ring-offset-1 disabled:opacity-50;
+    }
+
+    .btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 rounded-[6px] border border-[#D8DDD1] bg-[#FFFCF5] px-3.5 py-2.5 text-sm font-medium text-[#243C32] transition-colors duration-state-change hover:bg-[#F6F2E8] focus:outline-none focus:ring-2 focus:ring-[#285447]/20 disabled:opacity-50;
+    }
+
+    .card-surface {
+        @apply rounded-[10px] border border-[#D8DDD1] bg-[#FFFCF5] shadow-[0px_8px_24px_0px_rgba(33,56,43,0.04)];
+    }
+}
