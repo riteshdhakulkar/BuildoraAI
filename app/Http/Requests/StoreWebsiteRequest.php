@@ -6,6 +6,36 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreWebsiteRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        $urlFields = [
+            'instagram_url',
+            'facebook_url',
+            'linkedin_url',
+            'official_website_url',
+            'google_business_url',
+        ];
+
+        $normalized = [];
+        foreach ($urlFields as $field) {
+            $value = $this->input($field);
+            if (! is_string($value)) {
+                continue;
+            }
+
+            $trimmed = trim($value);
+            if ($trimmed !== '' && ! preg_match('#^[a-z][a-z0-9+\-.]*://#i', $trimmed) && str_contains($trimmed, '.') && ! str_contains($trimmed, ' ')) {
+                $normalized[$field] = 'https://' . $trimmed;
+            } else {
+                $normalized[$field] = $trimmed === '' ? null : $trimmed;
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
     public function authorize(): bool
     {
         return auth()->check();
@@ -49,10 +79,13 @@ class StoreWebsiteRequest extends FormRequest
             'google_business_url.url' => 'Google Business URL must be a valid http:// or https:// web address.',
             'documents.*.mimes' => 'Documents must be PDF, TXT, DOCX, CSV, MD, or JSON files.',
             'documents.*.max' => 'Each uploaded document must not exceed 10 MB.',
+            'documents.*.uploaded' => 'A document could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
             'price_lists.*.mimes' => 'Price lists must be PDF, TXT, DOCX, CSV, MD, or JSON files.',
             'price_lists.*.max' => 'Each price list file must not exceed 10 MB.',
+            'price_lists.*.uploaded' => 'A price list file could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
             'photos.*.mimes' => 'Business photos must be JPG, JPEG, PNG, or WEBP images.',
             'photos.*.max' => 'Each business photo must not exceed 5 MB.',
+            'photos.*.uploaded' => 'A photo could not be uploaded. Check that it is under your PHP server upload limit (currently ' . ini_get('upload_max_filesize') . ').',
         ];
     }
 }

@@ -6,72 +6,7 @@
     </x-slot:header>
 
     <div
-        x-data="{
-            submitting: false,
-            uploadProgress: 0,
-            serverErrors: [],
-            submitForm(event) {
-                const form = event.target;
-                this.submitting = true;
-                this.uploadProgress = 0;
-                this.serverErrors = [];
-
-                const formData = new FormData(form);
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', form.action, true);
-                xhr.setRequestHeader('Accept', 'application/json');
-                xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-
-                xhr.upload.onprogress = (e) => {
-                    if (e.lengthComputable) {
-                        this.uploadProgress = Math.round((e.loaded / e.total) * 100);
-                    }
-                };
-
-                xhr.onload = () => {
-                    if (xhr.status >= 200 && xhr.status < 300) {
-                        try {
-                            const data = JSON.parse(xhr.responseText);
-                            if (data.redirect) {
-                                window.location.assign(data.redirect);
-                                return;
-                            }
-                        } catch (e) {}
-                        window.location.assign('{{ route('dashboard') }}');
-                        return;
-                    }
-
-                    this.submitting = false;
-                    this.uploadProgress = 0;
-
-                    if (xhr.status === 422) {
-                        try {
-                            const payload = JSON.parse(xhr.responseText);
-                            const msgs = [];
-                            if (payload.errors) {
-                                Object.values(payload.errors).forEach(list => list.forEach(m => msgs.push(m)));
-                            } else if (payload.message) {
-                                msgs.push(payload.message);
-                            }
-                            this.serverErrors = msgs;
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                            return;
-                        } catch (e) {}
-                    }
-
-                    this.serverErrors = ['Something went wrong while saving your business. Please check your inputs and try again.'];
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                };
-
-                xhr.onerror = () => {
-                    this.submitting = false;
-                    this.uploadProgress = 0;
-                    this.serverErrors = ['Network error occurred during upload. Please try again.'];
-                };
-
-                xhr.send(formData);
-            }
-        }"
+        x-data="buildoraOnboardingForm('{{ route('dashboard') }}')"
     >
         <!-- Page Intro Banner matching Public Landing -->
         <section class="mb-7 rounded-[12px] border border-[#D8DDD1] bg-gradient-to-r from-[#FFFCF5] via-[#F6F2E8] to-[#E0E8D6] p-6 shadow-[0px_12px_32px_0px_rgba(33,56,43,0.04)] sm:p-8">
@@ -173,31 +108,31 @@
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
                         <label for="instagram_url" class="block text-sm font-medium text-[#243C32]">Instagram URL</label>
-                        <input id="instagram_url" name="instagram_url" type="url" value="{{ old('instagram_url') }}" placeholder="https://instagram.com/yourbusiness" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
+                        <input id="instagram_url" name="instagram_url" type="text" inputmode="url" value="{{ old('instagram_url') }}" placeholder="https://instagram.com/yourbusiness" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
                         <x-input-error :messages="$errors->get('instagram_url')" class="mt-1" />
                     </div>
 
                     <div>
                         <label for="facebook_url" class="block text-sm font-medium text-[#243C32]">Facebook URL</label>
-                        <input id="facebook_url" name="facebook_url" type="url" value="{{ old('facebook_url') }}" placeholder="https://facebook.com/yourbusiness" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
+                        <input id="facebook_url" name="facebook_url" type="text" inputmode="url" value="{{ old('facebook_url') }}" placeholder="https://facebook.com/yourbusiness" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
                         <x-input-error :messages="$errors->get('facebook_url')" class="mt-1" />
                     </div>
 
                     <div>
                         <label for="linkedin_url" class="block text-sm font-medium text-[#243C32]">LinkedIn URL</label>
-                        <input id="linkedin_url" name="linkedin_url" type="url" value="{{ old('linkedin_url') }}" placeholder="https://linkedin.com/company/yourbusiness" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
+                        <input id="linkedin_url" name="linkedin_url" type="text" inputmode="url" value="{{ old('linkedin_url') }}" placeholder="https://linkedin.com/company/yourbusiness" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
                         <x-input-error :messages="$errors->get('linkedin_url')" class="mt-1" />
                     </div>
 
                     <div>
                         <label for="official_website_url" class="block text-sm font-medium text-[#243C32]">Official Website URL</label>
-                        <input id="official_website_url" name="official_website_url" type="url" value="{{ old('official_website_url') }}" placeholder="https://yourbusiness.com" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
+                        <input id="official_website_url" name="official_website_url" type="text" inputmode="url" value="{{ old('official_website_url') }}" placeholder="https://yourbusiness.com" class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
                         <x-input-error :messages="$errors->get('official_website_url')" class="mt-1" />
                     </div>
 
                     <div class="sm:col-span-2 lg:col-span-2">
                         <label for="google_business_url" class="block text-sm font-medium text-[#243C32]">Google Business Listing URL</label>
-                        <input id="google_business_url" name="google_business_url" type="url" value="{{ old('google_business_url') }}" placeholder="https://maps.google.com/?cid=..." class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
+                        <input id="google_business_url" name="google_business_url" type="text" inputmode="url" value="{{ old('google_business_url') }}" placeholder="https://maps.google.com/?cid=..." class="mt-1.5 w-full rounded-[6px] border-[#D8DDD1] bg-white text-sm text-[#243C32] placeholder:text-[#647166]/60 focus:border-[#285447] focus:ring-[#285447]">
                         <x-input-error :messages="$errors->get('google_business_url')" class="mt-1" />
                     </div>
                 </div>
@@ -269,4 +204,113 @@
             </div>
         </form>
     </div>
+
+    <script>
+        function buildoraOnboardingForm(dashboardUrl) {
+            return {
+                submitting: false,
+                uploadProgress: 0,
+                serverErrors: [],
+                parseJsonSafe(rawText) {
+                    if (!rawText || typeof rawText !== 'string') {
+                        return null;
+                    }
+                    try {
+                        return JSON.parse(rawText);
+                    } catch (e) {
+                        const firstBrace = rawText.indexOf('{');
+                        const lastBrace = rawText.lastIndexOf('}');
+                        if (firstBrace !== -1 && lastBrace > firstBrace) {
+                            try {
+                                return JSON.parse(rawText.slice(firstBrace, lastBrace + 1));
+                            } catch (innerError) {}
+                        }
+                        return null;
+                    }
+                },
+                submitForm(event) {
+                    const form = event.target;
+                    this.submitting = true;
+                    this.uploadProgress = 0;
+                    this.serverErrors = [];
+
+                    const formData = new FormData(form);
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', form.action, true);
+                    xhr.setRequestHeader('Accept', 'application/json');
+                    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+                    xhr.upload.onprogress = (e) => {
+                        if (e.lengthComputable) {
+                            this.uploadProgress = Math.round((e.loaded / e.total) * 100);
+                        }
+                    };
+
+                    xhr.onload = () => {
+                        const payload = this.parseJsonSafe(xhr.responseText);
+
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            if (payload && payload.redirect) {
+                                window.location.assign(payload.redirect);
+                                return;
+                            }
+                            window.location.assign(dashboardUrl);
+                            return;
+                        }
+
+                        this.submitting = false;
+                        this.uploadProgress = 0;
+
+                        if (xhr.status === 413) {
+                            this.serverErrors = ['Uploaded files exceed the server upload limit. Please upload smaller files or fewer files at once.'];
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            return;
+                        }
+
+                        if (xhr.status === 419) {
+                            this.serverErrors = ['Your session has expired. Please reload the page and try again.'];
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            return;
+                        }
+
+                        if (xhr.status === 422 && payload) {
+                            const msgs = [];
+                            if (payload.errors && typeof payload.errors === 'object') {
+                                Object.values(payload.errors).forEach((entry) => {
+                                    if (Array.isArray(entry)) {
+                                        entry.forEach((m) => msgs.push(m));
+                                    } else if (typeof entry === 'string') {
+                                        msgs.push(entry);
+                                    }
+                                });
+                            }
+                            if (msgs.length === 0 && payload.message) {
+                                msgs.push(payload.message);
+                            }
+                            if (msgs.length > 0) {
+                                this.serverErrors = msgs;
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                                return;
+                            }
+                        }
+
+                        if (payload && payload.message) {
+                            this.serverErrors = [payload.message];
+                        } else {
+                            this.serverErrors = ['Unable to save your business (HTTP ' + xhr.status + '). Please check your inputs and uploaded file sizes.'];
+                        }
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    };
+
+                    xhr.onerror = () => {
+                        this.submitting = false;
+                        this.uploadProgress = 0;
+                        this.serverErrors = ['Network error occurred during upload. Please try again.'];
+                    };
+
+                    xhr.send(formData);
+                }
+            };
+        }
+    </script>
 </x-app-layout>
